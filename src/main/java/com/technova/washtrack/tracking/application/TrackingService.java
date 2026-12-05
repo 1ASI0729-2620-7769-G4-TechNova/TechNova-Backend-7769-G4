@@ -41,6 +41,26 @@ public class TrackingService {
         return recorded(tracking);
     }
 
+    /** Starts following an order unless it is already tracked. */
+    public void startIfNotTracked(Long orderId, String orderNumber, Long customerId) {
+        if (trackings.findByOrderId(orderId).isEmpty()) {
+            start(orderId, orderNumber, customerId);
+        }
+    }
+
+    /**
+     * Moves a tracked order forward until it reaches the given stage, recording (and notifying) every stage
+     * on the way; does nothing when the order is not tracked or is already there.
+     */
+    public void moveForwardTo(Long orderId, OrderStage stage) {
+        trackings.findByOrderId(orderId).ifPresent(tracking -> {
+            while (tracking.stage().compareTo(stage) < 0) {
+                tracking.advance(clock.instant());
+                recorded(tracking);
+            }
+        });
+    }
+
     public OrderTracking advance(Long id) {
         OrderTracking tracking = getById(id);
         tracking.advance(clock.instant());
