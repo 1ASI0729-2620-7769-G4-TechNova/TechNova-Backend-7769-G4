@@ -1,0 +1,12 @@
+[
+  {"username": "admin@washtrack.com", "password": "admin123", "firstName": "Ana", "lastName": "Administradora",
+   "accountType": "LAUNDRY", "businessName": "WashTrack Lima", "roles": ["ROLE_ADMIN"]},
+  {"username": "operator@washtrack.com", "password": "operator123", "firstName": "Pedro", "lastName": "Fernández",
+   "accountType": "LAUNDRY", "businessName": "WashTrack Lima", "roles": ["ROLE_OPERATOR"]},
+  {"username": "driver@washtrack.com", "password": "driver123", "firstName": "Luis", "lastName": "Rojas",
+   "accountType": "LAUNDRY", "businessName": "WashTrack Lima", "roles": ["ROLE_DRIVER"]},
+  {"username": "ana.martinez@email.com", "password": "cliente123", "firstName": "Ana", "lastName": "Martínez",
+   "accountType": "CLIENT", "businessName": "", "roles": []},
+  {"username": "demo", "password": "demo123", "firstName": "Demo", "lastName": "WashTrack",
+   "accountType": "LAUNDRY", "businessName": "WashTrack Demo", "roles": ["ROLE_ADMIN"]}
+]
