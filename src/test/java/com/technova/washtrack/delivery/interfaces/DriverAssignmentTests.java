@@ -1,5 +1,6 @@
 package com.technova.washtrack.delivery.interfaces;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -73,5 +74,23 @@ class DriverAssignmentTests {
 
         assign(second, driverId).andExpect(status().isConflict());
         assign(later, driverId).andExpect(status().isOk());
+    }
+
+    @Test
+    void schedulingWithABusyDriverSavesNothing() throws Exception {
+        String driverId = driver("Single Step Driver");
+        String withDriver = "{\"orderId\":%s,\"customerName\":\"Ana\",\"type\":\"DELIVERY\","
+                + "\"address\":\"Jr. Union 456, Lima\",\"scheduledAt\":\"%s\",\"driverId\":" + driverId + "}";
+
+        mockMvc.perform(post("/api/v1/deliveries").contentType(MediaType.APPLICATION_JSON)
+                        .content(withDriver.formatted("1201", "2099-05-21T10:00:00Z")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.driverName").value("Single Step Driver"));
+        mockMvc.perform(post("/api/v1/deliveries").contentType(MediaType.APPLICATION_JSON)
+                        .content(withDriver.formatted("1202", "2099-05-21T10:30:00Z")))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/v1/deliveries").param("orderId", "1202"))
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
