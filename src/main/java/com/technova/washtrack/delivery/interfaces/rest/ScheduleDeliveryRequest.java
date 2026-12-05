@@ -13,5 +13,7 @@ public record ScheduleDeliveryRequest(
         @NotBlank String customerName,
         @NotNull DeliveryType type,
         @NotBlank String address,
-        @NotNull Instant scheduledAt) {
+        @NotNull Instant scheduledAt,
+        /** Optional: the driver is assigned in the same step, so a refused driver leaves nothing scheduled. */
+        @Positive Long driverId) {
 }

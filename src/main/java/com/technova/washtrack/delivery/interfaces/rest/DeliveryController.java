@@ -37,10 +37,10 @@ public class DeliveryController {
     }
 
     @PostMapping
-    @Operation(summary = "Schedule a pickup or delivery (409 when the time slot is full)")
+    @Operation(summary = "Schedule a pickup or delivery, optionally with its driver (409 when the slot is full or the driver is busy)")
     ResponseEntity<DeliveryResource> schedule(@Valid @RequestBody ScheduleDeliveryRequest request) {
         Delivery delivery = deliveries.schedule(request.orderId(), request.customerName(), request.type(),
-                request.address(), request.scheduledAt());
+                request.address(), request.scheduledAt(), request.driverId());
         return ResponseEntity.created(URI.create("/api/v1/deliveries/" + delivery.id()))
                 .body(DeliveryResource.from(delivery));
     }

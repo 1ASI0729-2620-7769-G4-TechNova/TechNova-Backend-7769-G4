@@ -63,20 +63,22 @@ public class DeliveryService {
     /** Assigns an available driver, unless that driver already has another active delivery in the same hour. */
     public Delivery assignDriver(Long deliveryId, Long driverId) {
         Delivery delivery = getById(deliveryId);
-        Driver driver = drivers.getById(driverId);
-        Instant slotStart = delivery.scheduledAt().truncatedTo(ChronoUnit.HOURS);
-        boolean busy = deliveries.search(null, null, null, slotStart, slotStart.plus(1, ChronoUnit.HOURS)).stream()
-                .anyMatch(d -> !d.id().equals(deliveryId) && d.status().isActive() && driverId.equals(d.driverId()));
-        if (busy) {
-            throw new ConflictException("Driver " + driver.name() + " already has a delivery in that time slot");
-        }
-        delivery.assignDriver(driver);
+        delivery.assignDriver(freeDriver(driverId, delivery.scheduledAt(), deliveryId));
         return deliveries.save(delivery);
     }
 
     /** Schedules a pickup or delivery in a one-hour slot that still has capacity. */
     public Delivery schedule(Long orderId, String customerName, DeliveryType type, String address,
             Instant scheduledAt) {
+        return schedule(orderId, customerName, type, address, scheduledAt, null);
+    }
+
+    /**
+     * Schedules a pickup or delivery and, when a driver is given, assigns it in the same step:
+     * if the slot or the driver is refused, nothing is saved.
+     */
+    public Delivery schedule(Long orderId, String customerName, DeliveryType type, String address,
+            Instant scheduledAt, Long driverId) {
         if (!scheduledAt.isAfter(clock.instant())) {
             throw new BusinessRuleException("A " + type + " must be scheduled in the future");
         }
@@ -89,8 +91,24 @@ public class DeliveryService {
         if (taken >= slotCapacity) {
             throw new ConflictException("The requested time slot has no capacity left");
         }
-        return deliveries.save(Delivery.schedule(deliveries.nextId(), orderId, customerName, type, address,
-                scheduledAt));
+        Delivery delivery = Delivery.schedule(deliveries.nextId(), orderId, customerName, type, address,
+                scheduledAt);
+        if (driverId != null) {
+            delivery.assignDriver(freeDriver(driverId, scheduledAt, delivery.id()));
+        }
+        return deliveries.save(delivery);
+    }
+
+    /** The driver, unless it already has another active delivery in the same hour. */
+    private Driver freeDriver(Long driverId, Instant scheduledAt, Long deliveryId) {
+        Driver driver = drivers.getById(driverId);
+        Instant slotStart = scheduledAt.truncatedTo(ChronoUnit.HOURS);
+        boolean busy = deliveries.search(null, null, null, slotStart, slotStart.plus(1, ChronoUnit.HOURS)).stream()
+                .anyMatch(d -> !d.id().equals(deliveryId) && d.status().isActive() && driverId.equals(d.driverId()));
+        if (busy) {
+            throw new ConflictException("Driver " + driver.name() + " already has a delivery in that time slot");
+        }
+        return driver;
     }
 
     public Delivery getById(Long id) {
