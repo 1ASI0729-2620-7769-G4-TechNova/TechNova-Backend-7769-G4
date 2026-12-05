@@ -31,13 +31,12 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Identity & Access and laundry catalog data (users, roles, roleAssignments, laundryServices) served as simple
- * collections seeded from {@code seed/compat-seed.json}.
- * shortcut: schemaless in-memory maps, no password hashing; replace with typed JPA aggregates when IAM is built.
+ * Laundry catalog data (laundryServices) served as a simple collection seeded from {@code seed/compat-seed.json}.
+ * shortcut: schemaless in-memory map; replace with a typed JPA aggregate when the catalog context is built.
  */
 @RestController
-@RequestMapping("/api/v1/{collection:users|roles|roleAssignments|laundryServices}")
-@Tag(name = "Reference data", description = "Users, roles, role assignments and laundry services (in-memory)")
+@RequestMapping("/api/v1/{collection:laundryServices}")
+@Tag(name = "Reference data", description = "Laundry services (in-memory)")
 public class ReferenceDataController {
 
     private final Map<String, Map<Long, Map<String, Object>>> store = new ConcurrentHashMap<>();

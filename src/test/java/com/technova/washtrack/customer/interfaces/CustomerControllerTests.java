@@ -18,10 +18,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.jayway.jsonpath.JsonPath;
+import org.springframework.security.test.context.support.WithMockUser;
 
 /** Each test uses its own user id because the in-memory store is shared across the test context. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
 class CustomerControllerTests {
 
     @Autowired

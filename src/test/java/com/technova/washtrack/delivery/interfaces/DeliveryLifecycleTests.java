@@ -11,10 +11,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 
 /** Uses dates in 2099 and unique order ids: the in-memory store is shared by the test context. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
 class DeliveryLifecycleTests {
 
     @Autowired
